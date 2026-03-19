@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "admin",
+    "role": "Администратор",
+    "full_name": "Администратор",
+    "created": "2026-03-18 21:01:40"
+  },
+  {
+    "id": 2,
+    "username": "editor",
+    "password": "editor",
+    "role": "Редактор",
+    "full_name": "Редактор",
+    "created": "2026-03-18 21:01:40"
+  },
+  {
+    "id": 4,
+    "username": "Кирка",
+    "password": "123",
+    "role": "Наблюдатель",
+    "full_name": "Кирка",
+    "created": "2026-03-18 21:02:09"
+  },
+  {
+    "id": 7,
+    "username": "кира_к1",
+    "password": "EYlOgYwD",
+    "role": "Наблюдатель",
+    "full_name": "Кира Кавелина",
+    "created": "2026-03-18 21:46:45"
+  },
+  {
+    "id": 8,
+    "username": "кира_к",
+    "password": "k1xX87Ox",
+    "role": "Наблюдатель",
+    "full_name": "Кира Кавелина",
+    "created": "2026-03-19 17:01:33"
+  },
+  {
+    "id": 9,
+    "username": "гавиловский_р",
+    "password": "xwkk5lcX",
+    "role": "Наблюдатель",
+    "full_name": "Гавиловский Роман",
+    "created": "2026-03-19 17:06:23"
+  },
+  {
+    "id": 10,
+    "username": "федоренко_б",
+    "password": "2gZGCgQp",
+    "role": "Наблюдатель",
+    "full_name": "Федоренко Богдан",
+    "created": "2026-03-19 17:07:38"
+  }
+]

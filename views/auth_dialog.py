@@ -1,8 +1,8 @@
-from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton, 
-                             QLineEdit, QLabel, QFormLayout, QMessageBox,
+from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
+                             QLineEdit, QLabel, QMessageBox, QFrame,
                              QStackedWidget, QWidget)
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QFont
+from PyQt5.QtCore import Qt, QPropertyAnimation, QEasingCurve
+from PyQt5.QtGui import QFont, QPixmap, QPalette, QLinearGradient, QColor
 
 class AuthDialog(QDialog):
     def __init__(self, auth_controller, parent=None):
@@ -10,204 +10,269 @@ class AuthDialog(QDialog):
         self.auth_controller = auth_controller
         self.setWindowTitle("Авторизация")
         self.setModal(True)
-        self.setFixedSize(400, 350)
+        self.setWindowState(Qt.WindowMaximized)  # На весь экран
         
-        # Устанавливаем розовый фон
         self.setStyleSheet("""
             QDialog {
-                background-color: #fff0f5;
-            }
-            QLabel {
-                color: #d45d79;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                                    stop:0 #f8e1e9, stop:1 #f0d1db);
             }
             QLineEdit {
-                padding: 8px;
-                border: 2px solid #ffb6c1;
-                border-radius: 8px;
                 background-color: white;
-                font-size: 12px;
+                border: 2px solid #ffb6c1;
+                border-radius: 25px;
+                padding: 15px 20px;
+                font-size: 16px;
+                color: #8b3a4a;
+                min-height: 50px;
+                min-width: 400px;
             }
             QLineEdit:focus {
                 border: 2px solid #ff69b4;
+                background-color: #fff5f8;
+            }
+            QLineEdit::placeholder {
+                color: #b05b6b;
+                font-style: italic;
             }
             QPushButton {
+                border: none;
+                border-radius: 30px;
+                padding: 15px 30px;
+                font-size: 18px;
+                font-weight: bold;
+                min-width: 200px;
+                min-height: 60px;
+            }
+            QPushButton#loginBtn {
+                background-color: #ff8aa5;
+                color: #8b3a4a;
+            }
+            QPushButton#loginBtn:hover {
+                background-color: #ff7595;
+            }
+            QPushButton#registerBtn {
                 background-color: #ffb6c1;
                 color: #8b3a4a;
-                border: none;
-                padding: 10px;
-                border-radius: 8px;
-                font-weight: bold;
-                font-size: 13px;
             }
-            QPushButton:hover {
+            QPushButton#registerBtn:hover {
                 background-color: #ffa0b5;
             }
-            QPushButton:pressed {
-                background-color: #ff8aa5;
+            QPushButton#backBtn {
+                background-color: #ffb6c1;
+                color: #8b3a4a;
+                font-size: 16px;
+                min-width: 150px;
+                min-height: 50px;
+            }
+            QPushButton#backBtn:hover {
+                background-color: #ffa0b5;
+            }
+            QLabel {
+                color: #8b3a4a;
+            }
+            QLabel#title {
+                font-size: 48px;
+                font-weight: bold;
+                color: #8b3a4a;
+            }
+            QLabel#subtitle {
+                font-size: 20px;
+                color: #b05b6b;
+            }
+            QFrame {
+                background-color: rgba(255, 255, 255, 0.3);
+                border-radius: 20px;
             }
         """)
         
-        self.init_ui()
-    
-    def init_ui(self):
-        layout = QVBoxLayout()
-        layout.setSpacing(15)
+        # Центральный виджет для центрирования содержимого
+        central_widget = QWidget(self)
+        central_layout = QVBoxLayout(central_widget)
+        central_layout.setAlignment(Qt.AlignCenter)
         
         # Стек для переключения между страницами
         self.stacked_widget = QStackedWidget()
+        self.stacked_widget.setFixedSize(600, 700)
         
         # Страница входа
         self.login_page = self.create_login_page()
+        self.stacked_widget.addWidget(self.login_page)
         
         # Страница регистрации
         self.register_page = self.create_register_page()
-        
-        self.stacked_widget.addWidget(self.login_page)
         self.stacked_widget.addWidget(self.register_page)
         
-        layout.addWidget(self.stacked_widget)
-        self.setLayout(layout)
+        central_layout.addWidget(self.stacked_widget)
+        
+        # Размещаем центральный виджет в диалоге
+        main_layout = QVBoxLayout(self)
+        main_layout.addWidget(central_widget)
+        self.setLayout(main_layout)
+        
+        self.animate_window()
+    
+    def animate_window(self):
+        self.animation = QPropertyAnimation(self, b"windowOpacity")
+        self.animation.setDuration(800)
+        self.animation.setStartValue(0)
+        self.animation.setEndValue(1)
+        self.animation.setEasingCurve(QEasingCurve.InOutQuad)
+        self.animation.start()
     
     def create_login_page(self):
-        """Создание страницы входа"""
         page = QWidget()
-        page.setStyleSheet("background-color: #fff0f5;")
-        layout = QVBoxLayout()
-        layout.setSpacing(20)
+        layout = QVBoxLayout(page)
+        layout.setSpacing(30)
+        layout.setAlignment(Qt.AlignCenter)
         
         # Заголовок
-        title = QLabel("Вход в систему")
-        title.setFont(QFont("Arial", 16, QFont.Bold))
-        title.setStyleSheet("color: #d45d79; margin: 10px;")
+        title = QLabel("Добро пожаловать!")
+        title.setObjectName("title")
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
         
-        # Форма входа
-        form_layout = QFormLayout()
-        form_layout.setSpacing(15)
-        form_layout.setLabelAlignment(Qt.AlignRight)
+        subtitle = QLabel("Войдите в систему учёта студентов")
+        subtitle.setObjectName("subtitle")
+        subtitle.setAlignment(Qt.AlignCenter)
+        layout.addWidget(subtitle)
         
-        self.login_username = QLineEdit()
-        self.login_username.setPlaceholderText("Введите имя пользователя")
+        layout.addSpacing(40)
         
-        self.login_password = QLineEdit()
-        self.login_password.setEchoMode(QLineEdit.Password)
-        self.login_password.setPlaceholderText("Введите пароль")
+        # Поля ввода
+        self.login_input = QLineEdit()
+        self.login_input.setPlaceholderText("Логин")
+        self.login_input.setMinimumWidth(400)
+        layout.addWidget(self.login_input, 0, Qt.AlignCenter)
         
-        username_label = QLabel("Имя пользователя:")
-        username_label.setStyleSheet("color: #d45d79; font-weight: bold;")
+        self.password_input = QLineEdit()
+        self.password_input.setPlaceholderText("Пароль")
+        self.password_input.setEchoMode(QLineEdit.Password)
+        self.password_input.setMinimumWidth(400)
+        layout.addWidget(self.password_input, 0, Qt.AlignCenter)
         
-        password_label = QLabel("Пароль:")
-        password_label.setStyleSheet("color: #d45d79; font-weight: bold;")
-        
-        form_layout.addRow(username_label, self.login_username)
-        form_layout.addRow(password_label, self.login_password)
-        
-        layout.addLayout(form_layout)
+        layout.addSpacing(40)
         
         # Кнопки
-        button_layout = QVBoxLayout()
-        button_layout.setSpacing(10)
+        btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(30)
         
-        self.login_button = QPushButton("Войти")
-        self.login_button.setMinimumHeight(40)
-        self.login_button.clicked.connect(self.login)
+        self.login_btn = QPushButton("Войти")
+        self.login_btn.setObjectName("loginBtn")
+        self.login_btn.clicked.connect(self.login)
         
-        self.register_button = QPushButton("Зарегистрироваться")
-        self.register_button.setMinimumHeight(40)
-        self.register_button.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(1))
+        self.register_btn = QPushButton("Регистрация")
+        self.register_btn.setObjectName("registerBtn")
+        self.register_btn.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(1))
         
-        button_layout.addWidget(self.login_button)
-        button_layout.addWidget(self.register_button)
+        btn_layout.addWidget(self.login_btn)
+        btn_layout.addWidget(self.register_btn)
+        layout.addLayout(btn_layout)
         
-        layout.addLayout(button_layout)
-        layout.addStretch()
+        layout.addSpacing(30)
         
-        page.setLayout(layout)
+        # Подсказка
+        hint_frame = QFrame()
+        hint_frame.setMaximumWidth(400)
+        hint_layout = QVBoxLayout(hint_frame)
+        
+        hint_title = QLabel("Тестовые пользователи:")
+        hint_title.setStyleSheet("font-weight: bold; font-size: 14px; color: #8b3a4a;")
+        hint_layout.addWidget(hint_title)
+        
+        hint_text = QLabel(
+            "• Администратор: admin / admin\n"
+            "• Редактор: editor / editor\n"
+            "• Наблюдатель: viewer / viewer"
+        )
+        hint_text.setStyleSheet("color: #b05b6b; font-size: 13px;")
+        hint_layout.addWidget(hint_text)
+        
+        layout.addWidget(hint_frame, 0, Qt.AlignCenter)
+        
         return page
     
     def create_register_page(self):
-        """Создание страницы регистрации"""
         page = QWidget()
-        page.setStyleSheet("background-color: #fff0f5;")
-        layout = QVBoxLayout()
-        layout.setSpacing(15)
+        layout = QVBoxLayout(page)
+        layout.setSpacing(20)
+        layout.setAlignment(Qt.AlignCenter)
         
         # Заголовок
         title = QLabel("Регистрация")
-        title.setFont(QFont("Arial", 16, QFont.Bold))
-        title.setStyleSheet("color: #d45d79; margin: 10px;")
+        title.setObjectName("title")
         title.setAlignment(Qt.AlignCenter)
         layout.addWidget(title)
         
-        # Форма регистрации
-        form_layout = QFormLayout()
-        form_layout.setSpacing(12)
-        form_layout.setLabelAlignment(Qt.AlignRight)
+        layout.addSpacing(20)
         
-        self.reg_fullname = QLineEdit()
-        self.reg_fullname.setPlaceholderText("Введите полное имя")
+        # Поля ввода
+        self.reg_surname = QLineEdit()
+        self.reg_surname.setPlaceholderText("Фамилия")
+        self.reg_surname.setMinimumWidth(400)
+        layout.addWidget(self.reg_surname, 0, Qt.AlignCenter)
         
-        self.reg_username = QLineEdit()
-        self.reg_username.setPlaceholderText("Введите имя пользователя")
+        self.reg_name = QLineEdit()
+        self.reg_name.setPlaceholderText("Имя")
+        self.reg_name.setMinimumWidth(400)
+        layout.addWidget(self.reg_name, 0, Qt.AlignCenter)
+        
+        self.reg_login = QLineEdit()
+        self.reg_login.setPlaceholderText("Логин")
+        self.reg_login.setMinimumWidth(400)
+        layout.addWidget(self.reg_login, 0, Qt.AlignCenter)
         
         self.reg_password = QLineEdit()
+        self.reg_password.setPlaceholderText("Пароль")
         self.reg_password.setEchoMode(QLineEdit.Password)
-        self.reg_password.setPlaceholderText("Введите пароль")
+        self.reg_password.setMinimumWidth(400)
+        layout.addWidget(self.reg_password, 0, Qt.AlignCenter)
         
         self.reg_confirm = QLineEdit()
+        self.reg_confirm.setPlaceholderText("Подтверждение пароля")
         self.reg_confirm.setEchoMode(QLineEdit.Password)
-        self.reg_confirm.setPlaceholderText("Подтвердите пароль")
+        self.reg_confirm.setMinimumWidth(400)
+        layout.addWidget(self.reg_confirm, 0, Qt.AlignCenter)
         
-        labels = ["Полное имя:", "Имя пользователя:", "Пароль:", "Подтверждение:"]
-        fields = [self.reg_fullname, self.reg_username, self.reg_password, self.reg_confirm]
-        
-        for label_text, field in zip(labels, fields):
-            label = QLabel(label_text)
-            label.setStyleSheet("color: #d45d79; font-weight: bold;")
-            form_layout.addRow(label, field)
-        
-        layout.addLayout(form_layout)
+        layout.addSpacing(30)
         
         # Кнопки
-        button_layout = QVBoxLayout()
-        button_layout.setSpacing(10)
+        self.register_btn = QPushButton("Зарегистрироваться")
+        self.register_btn.setObjectName("loginBtn")
+        self.register_btn.setMinimumWidth(300)
+        self.register_btn.clicked.connect(self.register)
+        layout.addWidget(self.register_btn, 0, Qt.AlignCenter)
         
-        self.save_button = QPushButton("Зарегистрироваться")
-        self.save_button.setMinimumHeight(40)
-        self.save_button.clicked.connect(self.register)
+        self.back_btn = QPushButton("← Назад")
+        self.back_btn.setObjectName("backBtn")
+        self.back_btn.setMinimumWidth(200)
+        self.back_btn.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
+        layout.addWidget(self.back_btn, 0, Qt.AlignCenter)
         
-        self.back_button = QPushButton("Назад к входу")
-        self.back_button.setMinimumHeight(40)
-        self.back_button.clicked.connect(lambda: self.stacked_widget.setCurrentIndex(0))
-        
-        button_layout.addWidget(self.save_button)
-        button_layout.addWidget(self.back_button)
-        
-        layout.addLayout(button_layout)
-        layout.addStretch()
-        
-        page.setLayout(layout)
         return page
     
     def login(self):
-        username = self.login_username.text().strip()
-        password = self.login_password.text().strip()
+        username = self.login_input.text().strip()
+        password = self.password_input.text().strip()
         
-        success, message = self.auth_controller.login(username, password)
+        if not username or not password:
+            QMessageBox.warning(self, "Ошибка", "Заполните все поля!")
+            return
         
+        success, msg = self.auth_controller.login(username, password)
         if success:
             self.accept()
         else:
-            QMessageBox.warning(self, "Ошибка", message)
+            QMessageBox.warning(self, "Ошибка", msg)
     
     def register(self):
-        fullname = self.reg_fullname.text().strip()
-        username = self.reg_username.text().strip()
+        surname = self.reg_surname.text().strip()
+        name = self.reg_name.text().strip()
+        login = self.reg_login.text().strip()
         password = self.reg_password.text().strip()
         confirm = self.reg_confirm.text().strip()
         
-        if not fullname or not username or not password:
+        if not surname or not name or not login or not password:
             QMessageBox.warning(self, "Ошибка", "Заполните все поля!")
             return
         
@@ -215,15 +280,23 @@ class AuthDialog(QDialog):
             QMessageBox.warning(self, "Ошибка", "Пароли не совпадают!")
             return
         
-        success, message = self.auth_controller.register(fullname, username, password)
+        if len(password) < 3:
+            QMessageBox.warning(self, "Ошибка", "Пароль должен быть не менее 3 символов!")
+            return
+        
+        full_name = f"{surname} {name}"
+        success, msg = self.auth_controller.register(full_name, login, password)
         
         if success:
             QMessageBox.information(self, "Успех", "Регистрация прошла успешно!")
             self.stacked_widget.setCurrentIndex(0)
-            # Очистка полей
-            self.reg_fullname.clear()
-            self.reg_username.clear()
-            self.reg_password.clear()
-            self.reg_confirm.clear()
+            self.clear_register_fields()
         else:
-            QMessageBox.warning(self, "Ошибка", message)
+            QMessageBox.warning(self, "Ошибка", msg)
+    
+    def clear_register_fields(self):
+        self.reg_surname.clear()
+        self.reg_name.clear()
+        self.reg_login.clear()
+        self.reg_password.clear()
+        self.reg_confirm.clear()
